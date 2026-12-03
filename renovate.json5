@@ -8,5 +8,31 @@
   // Repo-specific rules only. Order broad -> narrow: grouping rules first,
   // narrowing overrides (pinDigests, enabled, allowedVersions, single-dependency
   // exceptions) last. The ordering is intentional -- last match wins per-option.
-  packageRules: [],
+  packageRules: [
+    {
+      // Charm v2+ modules moved to the charm.land/<pkg>/v2 vanity path.
+      // Renovate's gomod manager sees v2 tags on github.com/charmbracelet/*
+      // and proposes unbuildable github.com/charmbracelet/*/v2 module paths.
+      // Keep minor/patch updates enabled for any remaining v1 indirect deps
+      // (e.g. lipgloss via gitleaks); v2+ updates track charm.land/*/v2.
+      description: "Do not propose v2+ updates under legacy github.com/charmbracelet/* module paths.",
+      matchManagers: ["gomod"],
+      matchPackageNames: ["github.com/charmbracelet/*"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      // goldmark v2 introduces breaking AST/renderer API changes; relic's HTML
+      // sanitiser (internal/renderer/htmlsanitize.go) needs porting before
+      // adopting v2. Ungroup and hold major updates on the Dependency Dashboard
+      // so v1 minor/patch releases keep flowing without goldmark v2 blocking or
+      // merging into unrelated major Go dependency updates.
+      description: "Hold goldmark major updates for manual approval via the Dependency Dashboard.",
+      matchManagers: ["gomod"],
+      matchPackageNames: ["github.com/yuin/goldmark"],
+      matchUpdateTypes: ["major"],
+      groupName: null,
+      dependencyDashboardApproval: true,
+    },
+  ],
 }
