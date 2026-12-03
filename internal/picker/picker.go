@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/huh"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/huh/v2"
+	"charm.land/lipgloss/v2"
 )
 
 // ProjectEntry represents a discovered project directory containing sessions.
@@ -203,7 +203,8 @@ func Pick(homeDir string) (string, error) {
 	// Step 1: project selection
 	now := time.Now()
 	theme := pickerTheme()
-	muted := lipgloss.NewStyle().Foreground(lipgloss.AdaptiveColor{Light: "242", Dark: "246"})
+	lightDark := lipgloss.LightDark(lipgloss.HasDarkBackground(os.Stdin, os.Stdout))
+	muted := lipgloss.NewStyle().Foreground(lightDark(lipgloss.Color("242"), lipgloss.Color("246")))
 
 	projectOptions := make([]huh.Option[string], len(projects))
 	for i, p := range projects {
@@ -267,17 +268,20 @@ func Pick(homeDir string) (string, error) {
 	return chosenSession, nil
 }
 
-func pickerTheme() *huh.Theme {
-	t := huh.ThemeCharm()
+func pickerTheme() huh.Theme {
+	return huh.ThemeFunc(func(isDark bool) *huh.Styles {
+		t := huh.ThemeCharm(isDark)
 
-	chrome := lipgloss.AdaptiveColor{Light: "242", Dark: "246"}
+		lightDark := lipgloss.LightDark(isDark)
+		chrome := lightDark(lipgloss.Color("242"), lipgloss.Color("246"))
 
-	t.Focused.Base = t.Focused.Base.BorderForeground(chrome)
-	t.Focused.Card = t.Focused.Base
+		t.Focused.Base = t.Focused.Base.BorderForeground(chrome)
+		t.Focused.Card = t.Focused.Base
 
-	t.Help.ShortKey = t.Help.ShortKey.Foreground(chrome)
-	t.Help.ShortDesc = t.Help.ShortDesc.Foreground(chrome)
-	t.Help.ShortSeparator = t.Help.ShortSeparator.Foreground(chrome)
+		t.Help.ShortKey = t.Help.ShortKey.Foreground(chrome)
+		t.Help.ShortDesc = t.Help.ShortDesc.Foreground(chrome)
+		t.Help.ShortSeparator = t.Help.ShortSeparator.Foreground(chrome)
 
-	return t
+		return t
+	})
 }

@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	charmlog "github.com/charmbracelet/log"
+	charmlog "charm.land/log/v2"
 	"github.com/jamestelfer/relic/internal/gist"
 	"github.com/jamestelfer/relic/internal/parser"
 	"github.com/jamestelfer/relic/internal/picker"
