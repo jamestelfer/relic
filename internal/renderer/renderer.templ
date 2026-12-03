@@ -739,7 +739,7 @@ templ imageBlock(b *session.Image) {
 				<span class="image-meta">{ imageMetaLabel(b) }</span>
 				<span class="image-hint">click to expand</span>
 			</div>
-			<img class="image-preview" src={ "data:" + b.MediaType + ";base64," + b.Base64 } alt="inline image" loading="lazy"/>
+			<img class="image-preview" src={ imageDataURL(b) } alt="inline image" loading="lazy"/>
 		</div>
 	</article>
 }

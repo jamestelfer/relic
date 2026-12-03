@@ -631,6 +631,25 @@ func imageMetaLabel(b *session.Image) string {
 	return strings.ToUpper(strings.TrimPrefix(mt, "image/"))
 }
 
+// allowedImageMediaTypes lists raster image MIME types safe for inline data:
+// URLs. Active types such as image/svg+xml and text/html are excluded.
+var allowedImageMediaTypes = map[string]struct{}{
+	"image/png":  {},
+	"image/jpeg": {},
+	"image/gif":  {},
+	"image/webp": {},
+	"image/avif": {},
+	"image/bmp":  {},
+}
+
+func imageDataURL(b *session.Image) templ.SafeURL {
+	mt := strings.ToLower(strings.TrimSpace(b.MediaType))
+	if _, ok := allowedImageMediaTypes[mt]; !ok {
+		return templ.FailedSanitizationURL
+	}
+	return templ.SafeURL("data:" + mt + ";base64," + b.Base64)
+}
+
 func formatXML(s string) string {
 	dec := xml.NewDecoder(strings.NewReader(s))
 	var buf bytes.Buffer

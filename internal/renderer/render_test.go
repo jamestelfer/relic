@@ -417,6 +417,69 @@ func TestRender_ImageBlock(t *testing.T) {
 	assert.Contains(t, out, "click to expand")
 }
 
+func TestRender_ImageBlock_MediaTypes(t *testing.T) {
+	const payload = "iVBORw0KGgo="
+
+	tests := []struct {
+		name      string
+		mediaType string
+		wantSrc   string
+	}{
+		{
+			name:      "png",
+			mediaType: "image/png",
+			wantSrc:   `src="data:image/png;base64,` + payload + `"`,
+		},
+		{
+			name:      "jpeg",
+			mediaType: "image/jpeg",
+			wantSrc:   `src="data:image/jpeg;base64,` + payload + `"`,
+		},
+		{
+			name:      "gif",
+			mediaType: "image/gif",
+			wantSrc:   `src="data:image/gif;base64,` + payload + `"`,
+		},
+		{
+			name:      "webp",
+			mediaType: "image/webp",
+			wantSrc:   `src="data:image/webp;base64,` + payload + `"`,
+		},
+		{
+			name:      "uppercase and padded media type normalized",
+			mediaType: " IMAGE/PNG ",
+			wantSrc:   `src="data:image/png;base64,` + payload + `"`,
+		},
+		{
+			name:      "svg rejected",
+			mediaType: "image/svg+xml",
+			wantSrc:   `src="about:invalid#TemplFailedSanitizationURL"`,
+		},
+		{
+			name:      "html rejected",
+			mediaType: "text/html",
+			wantSrc:   `src="about:invalid#TemplFailedSanitizationURL"`,
+		},
+		{
+			name:      "empty media type rejected",
+			mediaType: "",
+			wantSrc:   `src="about:invalid#TemplFailedSanitizationURL"`,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			s := session.Session{
+				Turns: []session.Turn{{Index: 1, Blocks: []session.Block{
+					&session.Image{MediaType: tc.mediaType, Base64: payload},
+				}}},
+			}
+			out := render(t, s, renderer.Options{Name: "test"})
+			assert.Contains(t, out, tc.wantSrc)
+		})
+	}
+}
+
 func TestRender_UnknownBlock(t *testing.T) {
 	s := session.Session{
 		Turns: []session.Turn{{Index: 1, Blocks: []session.Block{
