@@ -5,7 +5,7 @@ import (
 	"html/template"
 	"strings"
 
-	chromahtml "github.com/alecthomas/chroma/v2/formatters/html"
+	chromahtml "github.com/alecthomas/chroma/v3/formatters/html"
 	"github.com/jamestelfer/relic/internal/highlight"
 	"github.com/yuin/goldmark"
 	highlighting "github.com/yuin/goldmark-highlighting/v2"
