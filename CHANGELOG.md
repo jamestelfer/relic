@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.1](https://github.com/jamestelfer/relic/compare/v0.3.0...v0.3.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** migrate Charm modules to charm.land v2 ([#45](https://github.com/jamestelfer/relic/issues/45)) ([bc6fdef](https://github.com/jamestelfer/relic/commit/bc6fdeffc86675bd517bea4dc2257ef031df3ce0))
+* **deps:** update dependency goreleaser to v2.20.3 ([#41](https://github.com/jamestelfer/relic/issues/41)) ([65b8e0c](https://github.com/jamestelfer/relic/commit/65b8e0c69e3aa411202519a7cefb7a7f4c68a214))
+* **deps:** update github actions ([#42](https://github.com/jamestelfer/relic/issues/42)) ([6ad09e2](https://github.com/jamestelfer/relic/commit/6ad09e25ab457f560f8e60e89bc5082d615e8957))
+* **deps:** update go dependencies ([#27](https://github.com/jamestelfer/relic/issues/27)) ([dbc1914](https://github.com/jamestelfer/relic/commit/dbc1914f214b34b0a085f999c6e7a31c71aece36))
+* **deps:** update go dependencies ([#44](https://github.com/jamestelfer/relic/issues/44)) ([3463d52](https://github.com/jamestelfer/relic/commit/3463d52f7e7f4988c0c9aa29e21c974bae0c0d2d))
+* **deps:** update go runtime ([#40](https://github.com/jamestelfer/relic/issues/40)) ([4b5baa6](https://github.com/jamestelfer/relic/commit/4b5baa6d48ae02e31dbf4653cdfcd226e4bde84e))
+* **deps:** update jdx/mise-action action to v5.4.0 ([#49](https://github.com/jamestelfer/relic/issues/49)) ([27d20fb](https://github.com/jamestelfer/relic/commit/27d20fbd98b037d74f67dfa5ea7d5d71a47e29ac))
+* **deps:** update module github.com/alecthomas/chroma/v2 to v3 ([#46](https://github.com/jamestelfer/relic/issues/46)) ([4595c7b](https://github.com/jamestelfer/relic/commit/4595c7be9de1649df41becb93d40cc1849acc4ae))
+* **deps:** update module github.com/alecthomas/chroma/v3 to v3.1.0 ([#50](https://github.com/jamestelfer/relic/issues/50)) ([7dc5c3c](https://github.com/jamestelfer/relic/commit/7dc5c3c3a1f746f1e95a9518113e8eedbe286dad))
+* **deps:** update module github.com/xo/terminfo to v1.3.1 ([#48](https://github.com/jamestelfer/relic/issues/48)) ([013ab7b](https://github.com/jamestelfer/relic/commit/013ab7b4b6baf6ee8c88e2277465a69084def680))
+* preserve inline raster image data URLs after templ upgrade ([#47](https://github.com/jamestelfer/relic/issues/47)) ([e567bbb](https://github.com/jamestelfer/relic/commit/e567bbb618f4d6a7e3081740ee2a05772b0a7350))
+
 ## [0.3.0](https://github.com/jamestelfer/relic/compare/v0.2.0...v0.3.0) (2026-11-12)
 
 
