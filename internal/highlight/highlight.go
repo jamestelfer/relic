@@ -7,10 +7,10 @@ import (
 	"html/template"
 	"strings"
 
-	"github.com/alecthomas/chroma/v2"
-	chromahtml "github.com/alecthomas/chroma/v2/formatters/html"
-	"github.com/alecthomas/chroma/v2/lexers"
-	"github.com/alecthomas/chroma/v2/styles"
+	"github.com/alecthomas/chroma/v3"
+	chromahtml "github.com/alecthomas/chroma/v3/formatters/html"
+	"github.com/alecthomas/chroma/v3/lexers"
+	"github.com/alecthomas/chroma/v3/styles"
 	"github.com/sergi/go-diff/diffmatchpatch"
 )
 
@@ -33,18 +33,12 @@ func Style() *chroma.Style {
 	return styles.Get("github")
 }
 
-// ByFilename returns code syntax-highlighted as HTML, picking the Chroma lexer
-// from the filename (e.g. "main.go" → Go, "config.toml" → TOML). When no lexer
-// matches the filename, the code is returned wrapped in a plain
-// <pre><code>…</code></pre> block with the content HTML-escaped. Output is
-// class-based (no inline style=).
-func ByFilename(code, filename string) (template.HTML, error) {
-	lexer := lexers.Match(filename)
-	if lexer == nil {
-		return template.HTML(fmt.Sprintf("<pre><code>%s</code></pre>", template.HTMLEscapeString(code))), nil //nolint:gosec
-	}
+func plainCodeBlock(code string) template.HTML {
+	return template.HTML(fmt.Sprintf("<pre><code>%s</code></pre>", template.HTMLEscapeString(code))) //nolint:gosec
+}
 
-	iterator, err := lexer.Tokenise(nil, code)
+func formatWithLexer(lexer chroma.Lexer, code string) (template.HTML, error) {
+	iterator, err := chroma.Coalesce(lexer).Tokenise(code)
 	if err != nil {
 		return "", fmt.Errorf("highlight tokenise: %w", err)
 	}
@@ -56,6 +50,19 @@ func ByFilename(code, filename string) (template.HTML, error) {
 	return template.HTML(buf.String()), nil //nolint:gosec
 }
 
+// ByFilename returns code syntax-highlighted as HTML, picking the Chroma lexer
+// from the filename (e.g. "main.go" → Go, "config.toml" → TOML). When no lexer
+// matches the filename, the code is returned wrapped in a plain
+// <pre><code>…</code></pre> block with the content HTML-escaped. Output is
+// class-based (no inline style=).
+func ByFilename(code, filename string) (template.HTML, error) {
+	lexer := lexers.Match(filename)
+	if lexer == nil {
+		return plainCodeBlock(code), nil
+	}
+	return formatWithLexer(lexer, code)
+}
+
 // Highlight returns code syntax-highlighted as HTML for the given language.
 // lang may be a Chroma language name (e.g. "go", "bash", "python") or a file
 // extension with or without leading dot (e.g. ".go", "go").
@@ -64,21 +71,11 @@ func ByFilename(code, filename string) (template.HTML, error) {
 // If lang is empty or not recognised, the code is returned wrapped in a plain
 // <pre><code> block without error.
 func Highlight(code, lang, _ string) (template.HTML, error) {
-	var lexer = lexers.Get(lang)
+	lexer := lexers.Get(lang)
 	if lexer == nil {
-		return template.HTML(fmt.Sprintf("<pre><code>%s</code></pre>", template.HTMLEscapeString(code))), nil
+		return plainCodeBlock(code), nil
 	}
-
-	iterator, err := lexer.Tokenise(nil, code)
-	if err != nil {
-		return "", fmt.Errorf("highlight tokenise: %w", err)
-	}
-
-	var buf bytes.Buffer
-	if err := formatter.Format(&buf, Style(), iterator); err != nil {
-		return "", fmt.Errorf("highlight format: %w", err)
-	}
-	return template.HTML(buf.String()), nil //nolint:gosec
+	return formatWithLexer(lexer, code)
 }
 
 // Diff computes a unified diff between oldText and newText and returns it
@@ -102,19 +99,14 @@ func Diff(oldText, newText, _ string) template.HTML {
 
 	lexer := lexers.Get("diff")
 	if lexer == nil {
-		return template.HTML(fmt.Sprintf("<pre><code>%s</code></pre>", template.HTMLEscapeString(unified)))
+		return plainCodeBlock(unified)
 	}
 
-	iterator, err := lexer.Tokenise(nil, unified)
+	out, err := formatWithLexer(lexer, unified)
 	if err != nil {
-		return template.HTML(fmt.Sprintf("<pre><code>%s</code></pre>", template.HTMLEscapeString(unified)))
+		return plainCodeBlock(unified)
 	}
-
-	var buf bytes.Buffer
-	if err := formatter.Format(&buf, Style(), iterator); err != nil {
-		return template.HTML(fmt.Sprintf("<pre><code>%s</code></pre>", template.HTMLEscapeString(unified)))
-	}
-	return template.HTML(buf.String()) //nolint:gosec
+	return out
 }
 
 func buildUnifiedDiff(diffs []diffmatchpatch.Diff) string {

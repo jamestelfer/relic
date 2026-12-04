@@ -15,10 +15,47 @@ func TestHighlight_KnownLanguage(t *testing.T) {
 	out, err := highlight.Highlight(code, "go", "github")
 	require.NoError(t, err)
 	assert.NotEmpty(t, out)
-	// '<' must be escaped as &lt; in the code body.
 	assert.NotContains(t, string(out), "<hello>", "angle brackets must be HTML-escaped")
-	// Output should contain a <pre> wrapper.
-	assert.Contains(t, string(out), "<pre")
+	assert.Contains(t, string(out), `class="chroma"`)
+	assert.Contains(t, string(out), `class="s"`, "string literal should receive Chroma token class")
+}
+
+func TestByFilename(t *testing.T) {
+	tests := []struct {
+		name            string
+		filename        string
+		code            string
+		wantContains    []string
+		wantNotContains []string
+	}{
+		{
+			name:         "known extension highlights with chroma classes",
+			filename:     "main.go",
+			code:         "func main() {}\n",
+			wantContains: []string{`class="chroma"`, `class="kd"`, "func"},
+		},
+		{
+			name:            "unknown extension falls back to escaped pre code",
+			filename:        "notes.xyzunknown",
+			code:            "<tag>text</tag>",
+			wantContains:    []string{"<pre><code>", "&lt;tag&gt;text&lt;/tag&gt;"},
+			wantNotContains: []string{`class="chroma"`, "<tag>"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			out, err := highlight.ByFilename(tc.code, tc.filename)
+			require.NoError(t, err)
+			html := string(out)
+			for _, want := range tc.wantContains {
+				assert.Contains(t, html, want)
+			}
+			for _, unwanted := range tc.wantNotContains {
+				assert.NotContains(t, html, unwanted)
+			}
+		})
+	}
 }
 
 // TestHighlight_UnknownLanguage verifies that an empty or unknown language
@@ -47,11 +84,13 @@ func TestStyle_LoadedFromEmbed(t *testing.T) {
 }
 
 func TestHighlight_UserBashSession(t *testing.T) {
-	out, err := highlight.Highlight("! echo hello", "userbashsession", "")
+	out, err := highlight.Highlight("! echo hello\nhello\n", "userbashsession", "")
 	require.NoError(t, err)
-	assert.NotEmpty(t, out)
-	assert.Contains(t, string(out), "<pre")
-	assert.Contains(t, string(out), "echo")
+	html := string(out)
+	assert.Contains(t, html, `class="chroma"`)
+	assert.Contains(t, html, `class="gp"`, "prompt token should be styled")
+	assert.Contains(t, html, `class="nb"`, "delegated bash builtin should be styled")
+	assert.Contains(t, html, `class="go"`, "command output should be styled")
 }
 
 func TestDiff_AdditionsAndDeletions(t *testing.T) {
@@ -60,9 +99,9 @@ func TestDiff_AdditionsAndDeletions(t *testing.T) {
 	out := highlight.Diff(old, new, "test.txt")
 	require.NotEmpty(t, out)
 	html := string(out)
-	// Should contain Chroma CSS classes (class-based, not inline)
-	assert.Contains(t, html, "chroma")
-	// Should show the diff content
+	assert.Contains(t, html, `class="chroma"`)
+	assert.Contains(t, html, `class="gd"`, "deleted line should use gd class")
+	assert.Contains(t, html, `class="gi"`, "inserted line should use gi class")
 	assert.Contains(t, html, "world")
 	assert.Contains(t, html, "earth")
 }
