@@ -335,3 +335,61 @@ func TestRender_SelfClosingNonVoid_NoSpuriousClose(t *testing.T) {
 		}
 	}
 }
+
+func TestRender_FencedCodeBlocks(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name            string
+		markdown        string
+		wantContains    []string
+		wantNotContains []string
+	}{
+		{
+			name:     "known language uses chroma classes and copy button",
+			markdown: "```go\nfunc main() {}\n```",
+			wantContains: []string{
+				`<pre class="chroma"><button class="copy-btn">copy</button><code>`,
+				`class="kd"`,
+			},
+		},
+		{
+			name:     "unknown language falls back to escaped pre code with copy button",
+			markdown: "```unknownlang\n<script>alert(1)</script>\n```",
+			wantContains: []string{
+				`<pre><button class="copy-btn">copy</button><code>&lt;script&gt;alert(1)&lt;/script&gt;`,
+			},
+			wantNotContains: []string{
+				`<script>alert(1)</script>`,
+				`<pre class="chroma">`,
+			},
+		},
+		{
+			name:     "no language falls back to escaped pre code with copy button",
+			markdown: "```\nplain <text>\n```",
+			wantContains: []string{
+				`<pre><button class="copy-btn">copy</button><code>plain &lt;text&gt;`,
+			},
+			wantNotContains: []string{
+				`<pre class="chroma">`,
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			s := session.Session{
+				Turns: []session.Turn{{Index: 1, Blocks: []session.Block{
+					&session.AssistantText{Text: tc.markdown},
+				}}},
+			}
+			out := render(t, s, renderer.Options{Name: "test"})
+			for _, want := range tc.wantContains {
+				assert.Contains(t, out, want)
+			}
+			for _, unwanted := range tc.wantNotContains {
+				assert.NotContains(t, out, unwanted)
+			}
+		})
+	}
+}
