@@ -9,7 +9,7 @@ require (
 	charm.land/lipgloss/v2 v2.1.1
 	charm.land/log/v2 v2.0.1
 	github.com/a-h/templ v0.3.1118
-	github.com/alecthomas/chroma/v3 v3.0.0
+	github.com/alecthomas/chroma/v3 v3.1.0
 	github.com/buildkite/terminal-to-html/v3 v3.17.3
 	github.com/gkampitakis/go-snaps v0.5.26
 	github.com/microcosm-cc/bluemonday v1.0.27
