@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.2](https://github.com/jamestelfer/relic/compare/v0.3.1...v0.3.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency go to v1.27.5 ([#53](https://github.com/jamestelfer/relic/issues/53)) ([64c2ef1](https://github.com/jamestelfer/relic/commit/64c2ef10eabdde329fa1fb4a67cb7a55875e2fc7))
+* **deps:** update dependency goreleaser to v2.20.5 ([#54](https://github.com/jamestelfer/relic/issues/54)) ([57415fa](https://github.com/jamestelfer/relic/commit/57415fa5ffe967b5faaf41a11cb6d49d74a495cb))
+* **deps:** update github actions ([#52](https://github.com/jamestelfer/relic/issues/52)) ([d1d92d1](https://github.com/jamestelfer/relic/commit/d1d92d158c31bbcd561b981270d156f8e60d2eb1))
+* **deps:** update go dependencies ([#51](https://github.com/jamestelfer/relic/issues/51)) ([467f395](https://github.com/jamestelfer/relic/commit/467f3955f957d7f2138c0eea75d9164599ee1114))
+
 ## [0.3.1](https://github.com/jamestelfer/relic/compare/v0.3.0...v0.3.1) (2026-12-04)
 
 
