@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.3](https://github.com/jamestelfer/relic/compare/v0.3.2...v0.3.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update go dependencies ([#59](https://github.com/jamestelfer/relic/issues/59)) ([6e96f5c](https://github.com/jamestelfer/relic/commit/6e96f5ca2771cd95cc218f06cc20482d539a139e))
+* **deps:** update jdx/mise-action action to v5.6.0 ([#56](https://github.com/jamestelfer/relic/issues/56)) ([2333b89](https://github.com/jamestelfer/relic/commit/2333b89c2130f194be836bb26bc357ff32de1ecb))
+* **deps:** update mise packages ([#60](https://github.com/jamestelfer/relic/issues/60)) ([7d9e71d](https://github.com/jamestelfer/relic/commit/7d9e71db36091ad0fe5de16342ea386ebc9b73d5))
+* **deps:** update module github.com/huandu/xstrings to v1.6.8 ([#57](https://github.com/jamestelfer/relic/issues/57)) ([699fbe7](https://github.com/jamestelfer/relic/commit/699fbe7d193f5049a57fbdba5cd8fb9cdff4a608))
+
 ## [0.3.2](https://github.com/jamestelfer/relic/compare/v0.3.1...v0.3.2) (2026-12-12)
 
 
